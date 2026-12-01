@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preparatory Math Mock Exam (II) — Timed Sitting</title>
+<style>
+:root{
+  --ink:#0f1a2b; --muted:#5b6979; --line:#e2e8f2; --bg:#f2f6fb; --card:#fff;
+  --blue:#2b5ad0; --blue-d:#1b3f9c; --green:#0d7a4c; --green-bg:#e8f7ef;
+  --red:#b3261e; --red-bg:#fdecec; --amber:#8a6100;
+  --shadow:0 10px 30px rgba(15,40,80,.08);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.55;
+  background-image:radial-gradient(1100px 420px at 50% -180px,#ffffff 0%,#f2f6fb 70%);
+}
+[hidden]{display:none !important}
+
+/* ---------- top bar ---------- */
+.bar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.6) blur(10px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:980px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:linear-gradient(145deg,#3a6be0,#1e419f);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.95rem;letter-spacing:.02em}
+.bt{font-weight:700;font-size:.95rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bs{font-size:.76rem;color:var(--muted)}
+.hud{display:flex;align-items:center;gap:16px}
+.clockbox{text-align:right}
+.clock{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.5rem;letter-spacing:.01em;color:var(--blue-d);line-height:1}
+.clock.warn{color:var(--red)}
+.clock.crit{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.clab{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- buttons ---------- */
+.btn{border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;background:#e8edf5;color:#22324a;transition:transform .12s,box-shadow .12s,background .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:linear-gradient(180deg,#3364dd,#22489f);color:#fff;box-shadow:0 6px 16px rgba(38,74,160,.28)}
+.btn.big{padding:15px 30px;font-size:1.02rem;border-radius:12px}
+.btn.line{background:#fff;border:1px solid var(--line);color:#25344b}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ---------- shell ---------- */
+.wrap{max-width:920px;margin:0 auto;padding:30px 18px 70px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+
+/* ---------- briefing ---------- */
+.brief{padding:40px 40px 34px;position:relative;overflow:hidden}
+.brief:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#2b5ad0,#5b8bf0 55%,#9fc0ff)}
+.eyebrow{margin:0 0 10px;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:800}
+h1{margin:0 0 10px;font-size:2rem;line-height:1.2;letter-spacing:-.015em}
+.lede{margin:0;color:var(--muted);font-size:1.02rem;max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 26px}
+.chip{font-size:.82rem;font-weight:600;color:#26456f;background:#eef3fd;border:1px solid #d9e4f8;border-radius:999px;padding:5px 13px}
+.rules{margin:0;padding:0;list-style:none;counter-reset:r}
+.rules li{counter-increment:r;display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+.rules li:last-child{border-bottom:1px solid var(--line)}
+.rules li:before{content:counter(r);flex:0 0 26px;height:26px;border-radius:50%;background:#eef3fd;color:var(--blue-d);font-weight:800;font-size:.82rem;display:grid;place-items:center;margin-top:2px}
+.rules li span{font-size:.95rem}
+.rules b{color:var(--ink)}
+.cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:26px}
+.hint{font-size:.86rem;color:var(--muted);max-width:34ch}
+
+/* ---------- exam ---------- */
+.exambar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:22px 0 14px;font-size:.88rem;color:var(--muted)}
+.progress{flex:1;height:6px;border-radius:99px;background:#e3eaf5;overflow:hidden;min-width:90px}
+.barfill{height:100%;width:0;background:linear-gradient(90deg,#2b5ad0,#6b95ee);transition:width .25s}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:12px;scroll-margin-top:90px}
+.qhead{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.qnum{flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:#eef3fd;color:var(--blue-d);font-weight:800;font-size:.86rem;display:grid;place-items:center}
+.qtext{margin:0;font-size:1.02rem;font-weight:650;line-height:1.5}
+.opts{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:11px;padding:11px 13px;border:1px solid #e6ecf6;border-radius:11px;cursor:pointer;transition:border-color .12s,background .12s}
+.opt:hover{background:#f7faff;border-color:#cddcf5}
+.lt{flex:0 0 24px;height:24px;border-radius:50%;border:1.5px solid #cfdaea;display:grid;place-items:center;font-size:.78rem;font-weight:800;color:#40567a;transition:all .12s}
+.ot{flex:1;font-size:.95rem}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt:has(input:checked){border-color:var(--blue);background:#eff4ff;box-shadow:0 0 0 1px rgba(43,90,208,.18) inset}
+.opt:has(input:checked) .lt{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt:focus-within{outline:2px solid #9bbcff;outline-offset:2px}
+
+/* ---------- report ---------- */
+.report{margin-top:6px}
+.scorecard{padding:34px 36px;display:grid;grid-template-columns:1fr auto;gap:26px;align-items:center;border-radius:18px;background:linear-gradient(160deg,#ffffff,#f3f7ff);border:1px solid #dbe6fb;box-shadow:var(--shadow)}
+.scorecard .k{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:800}
+.scorecard h2{margin:8px 0 4px;font-size:1.5rem}
+.scorecard p.sub{margin:0;color:var(--muted);font-size:.94rem}
+.bigscore{text-align:right;min-width:190px}
+.bigscore .n{font-variant-numeric:tabular-nums;font-weight:800;font-size:3.5rem;line-height:1;letter-spacing:-.03em;color:var(--blue-d)}
+.bigscore .d{font-size:1.2rem;font-weight:700;color:#8d9cb0}
+.bigscore .verdict{margin-top:8px;font-size:.88rem;font-weight:700;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 0}
+.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px 16px}
+.stat .v{font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.75rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.stat.ok .v{color:var(--green)} .stat.no .v{color:var(--red)}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:26px 0 14px}
+.filters .fbtn{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:inherit;font-size:.86rem;font-weight:700;color:#3b4c66;cursor:pointer}
+.filters .fbtn[aria-pressed="true"]{background:#1e3a72;border-color:#1e3a72;color:#fff}
+.filters .sp{flex:1}
+.filters .cnt{font-size:.84rem;color:var(--muted)}
+
+.rev{background:#fff;border:1px solid var(--line);border-left:5px solid #cfd8e6;border-radius:14px;padding:18px 22px;margin-bottom:10px}
+.rev.ok{border-left-color:#12a05e}
+.rev.no{border-left-color:#d6453c}
+.rev.blank{border-left-color:#c9a227}
+.rev.free{border-left-color:#7b8aa0}
+.revhead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.rev .qnum{width:26px;height:26px;font-size:.8rem;border-radius:8px}
+.tag{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:6px}
+.tag.ok{background:var(--green-bg);color:var(--green)}
+.tag.no{background:var(--red-bg);color:var(--red)}
+.tag.blank{background:#fbf3dc;color:#7a5c00}
+.tag.free{background:#eef1f6;color:#5b6979}
+.rev .pts{margin-left:auto;font-size:.8rem;font-weight:700;color:#8b98a8;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.rev .qtext{font-weight:600;font-size:.98rem}
+.rev .opts{gap:6px}
+.rev .opt{cursor:default;padding:9px 12px;border-radius:9px}
+.rev .opt:hover{background:#fff;border-color:#e6ecf6}
+.rev .opt.key{background:var(--green-bg);border-color:#bfe6d0}
+.rev .opt.key .lt{background:var(--green);border-color:var(--green);color:#fff}
+.rev .opt.key .ot{font-weight:600}
+.rev .opt.miss{background:var(--red-bg);border-color:#f3c9c6}
+.rev .opt.miss .lt{background:var(--red);border-color:var(--red);color:#fff}
+.rev .opt.hit{background:var(--green-bg);border-color:#bfe6d0}
+.rev .opt.hit .lt{background:var(--green);border-color:var(--green);color:#fff}
+.pill{flex:0 0 auto;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;align-self:center}
+.pill.you{background:#1e3a72;color:#fff}
+.pill.keyp{background:#0d7a4c;color:#fff}
+.pill.you.onkey{background:var(--green);color:#fff}
+.fb{margin:12px 0 0;font-size:.86rem;color:var(--muted);background:#f7f9fd;border-radius:9px;padding:9px 12px}
+.foot{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.foot .note{font-size:.84rem;color:var(--muted);max-width:52ch}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,26px);background:#10233f;color:#fff;font-size:.9rem;font-weight:600;padding:12px 20px;border-radius:10px;box-shadow:0 12px 30px rgba(8,20,40,.3);opacity:0;pointer-events:none;transition:.3s;z-index:80}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:720px){
+  h1{font-size:1.55rem} .brief{padding:28px 22px 24px}
+  .wrap{padding:18px 14px 56px}
+  .bar-in{padding:9px 14px} .bt{font-size:.86rem} .bs{font-size:.7rem}
+  .clock{font-size:1.15rem}
+  .scorecard{grid-template-columns:1fr;gap:14px;padding:26px 22px}
+  .bigscore{text-align:left;min-width:0}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .q{padding:18px 16px}
+  .rev{padding:16px 16px}
+  .pts{display:none}
+}
+@media (max-width:430px){ .brand .bs{display:none} .hud{gap:10px} .btn{padding:10px 14px;font-size:.88rem} }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand">
+      <span class="mark">M</span>
+      <div>
+        <div class="bt">CSCA Math Mock Exam</div>
+        <div class="bs" id="barStatus">Waiting room · paper locked</div>
+      </div>
+    </div>
+    <div class="hud" id="hud" hidden>
+      <div class="clockbox">
+        <div class="clock" id="clock" aria-live="off">60:00</div>
+        <div class="clab">time left</div>
+      </div>
+      <button class="btn primary" id="submitBtn">Submit paper</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===== view: briefing (paper locked) ===== -->
+  <section id="brief" class="card brief">
+    <p class="eyebrow">Timed sitting</p>
+    <h1>Preparatory Math Mock Exam (II)</h1>
+    <p class="lede">48 multiple-choice questions. Total marks <b>100</b>. You have <b>60 minutes</b>.</p>
+    <div class="chips">
+      <span class="chip">48 questions</span>
+      <span class="chip">60 minutes</span>
+      <span class="chip">100 marks</span>
+      <span class="chip">Auto-submit</span>
+    </div>
+    <ol class="rules">
+      <li><span><b>The paper is locked until you start.</b> Pressing “Start exam” starts the clock and unlocks the questions at the same instant — the questions cannot be seen before that.</span></li>
+      <li><span><b>The clock never pauses.</b> It keeps counting if you switch tabs, minimise the window or scroll away.</span></li>
+      <li><span><b>Zero means submitted.</b> At 00:00 the paper closes on its own and is marked automatically — answers given after that are not counted.</span></li>
+      <li><span><b>Marks and answers appear next.</b> You see your score out of 100 immediately, plus every question with the correct answer beside your own.</span></li>
+    </ol>
+    <div class="cta">
+      <button class="btn primary big" id="startBtn">Start exam</button>
+      <span class="hint">The answer key stays hidden until the paper has been submitted.</span>
+    </div>
+  </section>
+
+  <!-- ===== view: exam ===== -->
+  <section id="exam" hidden>
+    <div class="exambar">
+      <span id="progText">0 of 48 answered</span>
+      <span class="progress"><span class="barfill" id="barFill"></span></span>
+      <span>Total 100 marks</span>
+    </div>
+    <div id="qlist"></div>
+    <div class="exambar" style="margin-top:4px">
+      <span style="font-size:.86rem">Answer all 48 items, then submit — or let the clock submit for you.</span>
+      <button class="btn primary" id="submitBtn2">Submit paper</button>
+    </div>
+  </section>
+
+  <!-- ===== view: marked paper ===== -->
+  <section id="report" class="report" hidden>
+    <div class="scorecard">
+      <div>
+        <div class="k" id="rk">Result</div>
+        <h2 id="rhead">Paper submitted</h2>
+        <p class="sub" id="rsub"></p>
+      </div>
+      <div class="bigscore">
+        <div><span class="n" id="rscore">0</span><span class="d"> / 100</span></div>
+        <div class="verdict" id="rverdict"></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat ok"><div class="v" id="sOk">0</div><div class="l">Correct</div></div>
+      <div class="stat no"><div class="v" id="sNo">0</div><div class="l">Incorrect</div></div>
+      <div class="stat"><div class="v" id="sBlank">0</div><div class="l">Left blank</div></div>
+      <div class="stat"><div class="v" id="sTime">—</div><div class="l">Time used</div></div>
+    </div>
+
+    <div class="filters">
+      <button class="fbtn" data-f="all" aria-pressed="true">All 48</button>
+      <button class="fbtn" data-f="no" aria-pressed="false">Incorrect</button>
+      <button class="fbtn" data-f="blank" aria-pressed="false">Blank</button>
+      <span class="sp"></span>
+      <span class="cnt" id="fcount"></span>
+    </div>
+
+    <div id="revlist"></div>
+
+    <div class="foot">
+      <button class="btn line" id="retake">Retake exam</button>
+      <span class="note">Marking: 48 items share 100 marks (2.08 each). One item (<b>Q12</b>) is flawed in the source paper — its keyed answer “6” is not among the printed options — so it is credited to every candidate instead of being marked wrong.</span>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ---------------- paper data: [question, options, key letters] ---------------- */
+const PAPER = [
+["If set A = {x | x² = x}, which of the following is correct?",["A = {0}","A = {1}","A = {0, 1}","A = {0, 1, −1}"],"C"],
+["Let A = {x | 1 < x ≤ 3}, B = {x | 2 ≤ x < 4}. Then A ∩ B =",["{x | 2 < x ≤ 3}","{x | 2 ≤ x ≤ 3}","{x | 2 < x < 3}","{x | 2 ≤ x < 3}"],"B"],
+["The solution set of 2x² − 3x + 2 > 0 is:",["{x | 1/2 < x < 2}","{x | x > 1/2}","{x | x < 1}","{x | x > 1 or x < 1/2}"],"D"],
+["Let a < b. Which inequality must hold?",["2a < 2b","|a| < |b|","−a < −b","1/a > 1/b"],"A"],
+["The solution set of 1/(1−x) < 2 is:",["{x | x < 0}","{x | x > 1}","{x | x < 0 or x > 1}","{x | 0 < x < 1}"],"C"],
+["Which point lies in the third quadrant?",["(3−π, 1−√2)","(π−3, 2−√2)","(3−π, √2−1)","(π−3, √2−1)"],"A"],
+["The domain of y = √(x+2) − √(2−x) is:",["[−2, +∞)","(−∞, 2]","(−∞, +∞)","[−2, 2]"],"D"],
+["In which group are the two functions identical?",["f(x)=|x|, g(x)=√(x²)","f(x)=(√x)², g(x)=√(x²)","f(x)=(x²−1)/(x+1), g(x)=x−1","f(x)=√(x−1)·√(x+1), g(x)=√(x²−1)"],"A"],
+["If N is symmetric to M(−1, 5) about the origin, the coordinates of N are:",["(1, 5)","(1, −5)","(−1, −5)","(5, −1)"],"B"],
+["The range of y = 1 + cos x is:",["[0, 1]","[−1, 1]","[0, 2]","[−1, 2]"],"C"],
+["Which function is increasing on the stated domain?",["y=sin x, x∈[0,π]","y=1/x, x∈(0,1)","y=2ˣ, x∈(0,+∞)","y=|x|, x∈(−1,1)"],"C"],
+["If f(x) is odd on ℝ and f(1)=2, then f(1) − 2f(−1) =",["−2","2","2","2"],"6"],
+["The inverse function of y=(3x−2)/(x−1), x≠1, is:",["y=(x−1)/(3x−2), x≠3","y=1/(x−1)+3, x≠2","y=(x−2)/(x−3), x≠3","y=(x−3)/(x−2), x≠2"],"C"],
+["The graph of y=xⁿ (for odd n) is:",["Symmetric about the line y=x","Symmetric about the x-axis","Symmetric about the y-axis","Symmetric about the origin"],"D"],
+["Given f(x)=xⁿ and its graph passes through (2, √2/2), then f(4) =",["1/2","2","1/16","16"],"A"],
+["Which of the following identities holds?",["(n/m)⁵ = n⁵ m^(1/5)","(m⁴)^(1/12) = m^(1/3)","(m³+n³)^(1/2) = m^(3/2)+n^(3/2)","(9^(1/3))^(1/2) = (9^(1/2))^(1/3)"],"BD"],
+["Which relation is correct?",["(1/2)^(2/3) < 2^(−1.5) < (1/2)^(1/3)","(1/2)^(1/3) < (1/2)^(2/3) < 2^(−1.5)","2^(−1.5) < (1/2)^(2/3) < (1/2)^(1/3)","2^(−1.5) < (1/2)^(1/3) < (1/2)^(2/3)"],"C"],
+["When x∈[−1,1], the range of f(x)=3ˣ−2 is:",["[−1,1]","[−5/3, 1]","[0,1]","[1,5/3]"],"B"],
+["log₆2 + log₆3 =",["0.5","1","1.5","2"],"B"],
+["The arithmetic mean (middle term) of 4 and 10 is:",["5","6","7","8"],"C"],
+["The domain of f(x)=lg(x+1) is:",["[−1,+∞)","(−1,+∞)","[0,+∞)","(0,+∞)"],"B"],
+["2024° is an angle in the ___ quadrant.",["First","Second","Third","Fourth"],"C"],
+["Which angle has its terminal side on the y-axis?",["0","π/4","π/2","π"],"C"],
+["Which statement is correct?",["sin 170° < 0","cos(−30°) < 0","tan(2π/3) < 0","cos(3π/4) < 0"],"CD"],
+["If cos α = 1/2, then sin α =",["√3/2","−√3/2","±√3/2","1/2"],"C"],
+["tan 570° =",["√3/3","√3","−√3/3","−√3"],"A"],
+["The minimum positive period of y=tan(2x+π/4) is:",["π","π/2","2π","π/4"],"B"],
+["sin 15° + cos 15° =",["√3","−√6/2","−√3/3","√6/2"],"D"],
+["In an arithmetic sequence, a₂=3, a₅=9. Then a₁ =",["0","1","2","3"],"B"],
+["The distance between A(−2,3) and B(−1,2), |AB| =",["4","3","√10","√2"],"D"],
+["In a geometric sequence, a₂=2, a₄=18. Then a₃ =",["6","9","±6","±9"],"C"],
+["In a geometric sequence, a₁=1 and common ratio q=1/2. Then S₄ =",["15/16","15/8","15/32","15/64"],"B"],
+["The line through (−1,−2) and (1,4) has equation:",["y=3x+1","y=−3x+1","y=3x−1","y=−3x−1"],"A"],
+["The center and radius of x²+y²+4x−6y−12=0 are:",["(2,3), 4","(−2,3), 4","(2,3), 5","(−2,3), 5"],"D"],
+["The focus of y=−4x² is:",["(0,1/4)","(−1/4,0)","(1/16,0)","(0,−1/16)"],"D"],
+["(2+i)(2−i) =",["3","5","4","2"],"B"],
+["A={x | (x−1)(x+2)<0}, B={x | (x+1)/(x−3)<0}. Then A∪B =",["{x | −1 < x < 2}","{x | −1 < x < 3}","{x | −2 < x < 1}","{x | −2 < x < 3}"],"D"],
+["f(x) = x+2 for x≤0; 2x for x>0. Then f(−3) =",["1","−1","6","−6"],"B"],
+["arcsin(−1/2) =",["−π/6","5π/6","−π/3","2π/3"],"A"],
+["The directrix of parabola y²=−x is:",["x=−1/2","x=−1/2","x=−1/4","x=1/4"],"D"],
+["a⃗=(2,1), b⃗=(−1,−3). Then a⃗−2b⃗ =",["(3,4)","(0,−5)","(4,7)","(−4,−7)"],"C"],
+["Given a₁=2, aₙ₊₁=3−2aₙ (n≥1), then a₃ =",["−1","5","−7","17"],"B"],
+["The number of subsets of {x∈ℤ | −2 < x ≤ 3} is:",["8","16","32","64"],"C"],
+["If tan α=2, then (sin²α−cos²α)/(2sin²α+cos²α) =",["1/3","1/4","1/5","1/6"],"A"],
+["Given a₁=1 and aₙ−aₙ₋₁=3 for n≥2, then S₆ =",["51","54","57","60"],"A"],
+["The number of intersection points of circle x²+y²=9 and hyperbola x²/4−y²/9=1 is:",["0","1","2","3","4"],"E"],
+["Among 12 products there are 2 defective items. Four are drawn without replacement. The probability of getting at least 1 defective item is:",["14/33","19/33","23/33","1−(5/6)⁴","1−(1/6)⁴"],"B"],
+["If a⃗=(1,2,−1), b⃗=(2,1,1), then |a⃗+b⃗| =",["√3","2√3","3√2","√2","√6"],"C"]
+];
+
+const TOTAL = PAPER.length;            // 48
+const FULL  = 100;                     // total marks
+const PER   = FULL / TOTAL;            // 2.0833…
+const LIMIT_MS = 60 * 60 * 1000;       // 60 minutes
+
+const LETTERS = "ABCDE";
+const isKeyLetters = k => /^[A-E]+$/.test(k);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+
+/* ---------------- element handles ---------------- */
+const $ = id => document.getElementById(id);
+const briefEl = $("brief"), examEl = $("exam"), reportEl = $("report");
+const hud = $("hud"), clockEl = $("clock"), barStatus = $("barStatus");
+const progText = $("progText"), barFill = $("barFill"), qlist = $("qlist");
+const submitBtn = $("submitBtn"), submitBtn2 = $("submitBtn2"), startBtn = $("startBtn");
+
+/* ---------------- state ---------------- */
+let startedAt = 0, deadline = 0, ticker = null, submitted = false, results = null, leftMs = LIMIT_MS;
+
+const pad = n => String(n).padStart(2, "0");
+
+function clockText(ms){
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return pad(Math.floor(s / 60)) + ":" + pad(s % 60);
+}
+
+function answeredCount(){
+  return qlist.querySelectorAll('input[type="radio"]:checked').length;
+}
+
+function paintProgress(){
+  const n = answeredCount();
+  progText.textContent = n + " of " + TOTAL + " answered";
+  barFill.style.width = (n / TOTAL * 100) + "%";
+}
+
+/* ---------------- build the locked paper ---------------- */
+function buildPaper(){
+  const html = PAPER.map((q, i) => {
+    const opts = q[1].map((o, j) =>
+      '<label class="opt">' +
+        '<input type="radio" name="q' + i + '" value="' + j + '">' +
+        '<span class="lt">' + LETTERS[j] + '</span>' +
+        '<span class="ot">' + esc(o) + '</span>' +
+      '</label>'
+    ).join("");
+    return '<article class="q" id="q' + i + '">' +
+             '<div class="qhead"><span class="qnum">' + (i + 1) + '</span>' +
+             '<p class="qtext">' + esc(q[0]) + '</p></div>' +
+             '<ul class="opts">' + opts + '</ul>' +
+           '</article>';
+  }).join("");
+  qlist.innerHTML = html;
+}
+
+/* ---------------- switchers ---------------- */
+function showExam(){
+  briefEl.hidden = true;
+  examEl.hidden = false;
+  hud.hidden = false;
+  barStatus.textContent = "In progress · clock running";
+}
+
+function showReport(){
+  examEl.hidden = true;
+  hud.hidden = true;
+  reportEl.hidden = false;
+  barStatus.textContent = "Submitted · paper marked";
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+/* ---------------- start ---------------- */
+function startExam(){
+  if (startedAt) return;
+  buildPaper();
+  showExam();
+  paintProgress();
+  startedAt = Date.now();
+  deadline = startedAt + LIMIT_MS;
+  clockEl.textContent = clockText(LIMIT_MS);
+  ticker = setInterval(tick, 200);
+}
+
+function tick(){
+  leftMs = Math.max(0, deadline - Date.now());
+  clockEl.textContent = clockText(leftMs);
+  clockEl.classList.toggle("warn", leftMs <= 10 * 60 * 1000 && leftMs > 60 * 1000);
+  clockEl.classList.toggle("crit", leftMs <= 60 * 1000);
+  if (leftMs <= 0) finish(true);
+}
+
+/* ---------------- marking ---------------- */
+function mark(){
+  const rows = PAPER.map((q, i) => {
+    const key = q[2];
+    const flawed = !isKeyLetters(key);
+    const nodes = qlist.querySelectorAll('input[name="q' + i + '"]');
+    let chosen = -1;
+    nodes.forEach(n => { if (n.checked) chosen = +n.value; });
+    const keyIdx = flawed ? [] : key.split("").map(l => LETTERS.indexOf(l));
+    const right = flawed ? true : (chosen >= 0 && keyIdx.indexOf(chosen) !== -1);
+    let state = "no";
+    if (flawed) state = "free";
+    else if (chosen < 0) state = "blank";
+    else if (right) state = "ok";
+    return { i: i, q: q, key: key, flawed: flawed, keyIdx: keyIdx, chosen: chosen, right: right, state: state };
+  });
+
+  const ok = rows.filter(r => r.right).length;
+  const no = rows.filter(r => r.state === "no").length;
+  const blank = rows.filter(r => r.state === "blank").length;
+  const flawed = rows.filter(r => r.flawed).length;
+
+  results = { rows: rows, ok: ok, no: no, blank: blank, flawed: flawed, score: ok * PER };
+}
+
+function verdictFor(score){
+  if (score >= 90) return "Excellent — near full marks.";
+  if (score >= 75) return "Good — a solid pass with room to sharpen.";
+  if (score >= 60) return "Pass — the basics hold, several topics need work.";
+  if (score >= 40) return "Below pass — revise the weak units before the real paper.";
+  return "Needs substantial revision.";
+}
+
+function renderReview(){
+  const rows = results.rows;
+
+  $("rk").textContent = "Marked paper";
+  $("rhead").textContent = "Your score is " + results.score.toFixed(1) + " out of 100";
+  $("rsub").textContent =
+    results.ok + " of " + TOTAL + " items correct" +
+    (results.flawed ? " (including " + results.flawed + " credited item)" : "") +
+    " · " + results.no + " incorrect · " + results.blank + " left blank.";
+  $("rscore").textContent = results.score.toFixed(1);
+  $("rverdict").textContent = verdictFor(results.score);
+  $("sOk").textContent = results.ok;
+  $("sNo").textContent = results.no;
+  $("sBlank").textContent = results.blank;
+  const used = Math.min(LIMIT_MS, Date.now() - startedAt);
+  $("sTime").textContent = clockText(used);
+
+  $("revlist").innerHTML = rows.map(r => {
+    const tagMap = { ok: ["tag ok", "Correct"], no: ["tag no", "Incorrect"], blank: ["tag blank", "Not answered"], free: ["tag free", "Credited — paper error"] };
+    const t = tagMap[r.state];
+    const mark = r.state === "ok" ? "+" + PER.toFixed(2) : (r.state === "free" ? "+" + PER.toFixed(2) : "0.00");
+    const opts = r.q[1].map((o, j) => {
+      const isKey = r.keyIdx.indexOf(j) !== -1;
+      const isChosen = j === r.chosen;
+      let cls = "opt";
+      let pill = "";
+      if (isKey && isChosen) { cls += " hit"; pill = '<span class="pill you onkey">your answer</span>'; }
+      else if (isKey) { cls += " key"; pill = '<span class="pill keyp">answer sheet</span>'; }
+      else if (isChosen) { cls += " miss"; pill = '<span class="pill you">your answer</span>'; }
+      return '<li class="' + cls + '"><span class="lt">' + LETTERS[j] + '</span>' +
+             '<span class="ot">' + esc(o) + '</span>' + pill + '</li>';
+    }).join("");
+
+    let fb = "";
+    if (r.flawed) {
+      fb = '<p class="fb">The answer sheet gives <b>' + esc(r.key) + '</b>, but that value is not among the printed options — the paper repeats “2” four times here. No candidate can enter it, so this item is credited to everyone rather than scored.</p>';
+    } else if (r.state === "blank") {
+      fb = '<p class="fb">Left blank. The answer sheet marks this <b>' + r.q[2].split("").join(" or ") + '</b>.</p>';
+    } else if (r.keyIdx.length > 1) {
+      fb = '<p class="fb">Two printed options are correct here, so either <b>' + r.q[2].split("").join(" or ") + '</b> is accepted.</p>';
+    } else if (r.state === "ok" && r.chosen !== r.keyIdx[0]) {
+      fb = "";
+    }
+
+    return '<article class="rev ' + r.state + '" data-state="' + r.state + '">' +
+             '<div class="revhead"><span class="qnum">' + (r.i + 1) + '</span>' +
+             '<span class="' + t[0] + '">' + t[1] + '</span>' +
+             '<span class="pts">' + mark + ' pts</span></div>' +
+             '<p class="qtext">' + esc(r.q[0]) + '</p>' +
+             '<ul class="opts">' + opts + '</ul>' + fb +
+           '</article>';
+  }).join("");
+
+  applyFilter("all");
+}
+
+function applyFilter(f){
+  let shown = 0;
+  document.querySelectorAll("#revlist .rev").forEach(el => {
+    const st = el.dataset.state;
+    let visible = true;
+    if (f === "all") visible = true;
+    else if (f === "no") visible = st === "no";
+    else if (f === "blank") visible = st === "blank";
+    else if (f === "ok") visible = st === "ok" || st === "free";
+    el.hidden = !visible;
+    if (visible) shown++;
+  });
+  document.querySelectorAll(".fbtn").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === f ? "true" : "false"));
+  $("fcount").textContent = shown + " of " + TOTAL + " shown";
+}
+
+/* ---------------- finish ---------------- */
+function finish(auto){
+  if (submitted) return;
+  submitted = true;
+  if (ticker) clearInterval(ticker);
+  leftMs = Math.max(0, deadline - Date.now());
+  clockEl.textContent = clockText(leftMs);
+  qlist.querySelectorAll("input").forEach(n => n.disabled = true);
+
+  mark();
+  renderReview();
+  showReport();
+
+  if (auto) {
+    $("rk").textContent = "Time expired";
+    $("rhead").textContent = "Time is up — paper submitted automatically";
+    toast("00:00 — the paper closed itself and has been marked.");
+  }
+  $("rsub").textContent = $("rsub").textContent +
+    (auto ? " The clock submitted this paper for you." : "");
+}
+
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 4200);
+}
+
+/* ---------------- wiring ---------------- */
+startBtn.addEventListener("click", startExam);
+
+document.addEventListener("change", e => {
+  if (e.target.matches('input[type="radio"]')) paintProgress();
+});
+
+function requestSubmit(){
+  if (!startedAt || submitted) return;
+  const n = answeredCount();
+  if (n < TOTAL) {
+    const ok = window.confirm("You have " + (TOTAL - n) + " unanswered items.\n\nUnanswered items score zero once the paper is marked. Submit anyway?");
+    if (!ok) return;
+  }
+  finish(false);
+}
+
+submitBtn.addEventListener("click", requestSubmit);
+submitBtn2.addEventListener("click", requestSubmit);
+
+document.querySelectorAll(".fbtn").forEach(b => b.addEventListener("click", () => applyFilter(b.dataset.f)));
+
+$("retake").addEventListener("click", () => {
+  window.removeEventListener("beforeunload", guard);
+  location.reload();
+});
+
+function guard(e){
+  if (startedAt && !submitted) { e.preventDefault(); e.returnValue = ""; }
+}
+window.addEventListener("beforeunload", guard);
+
+/* keep the clock honest if the tab was asleep */
+document.addEventListener("visibilitychange", () => { if (startedAt && !submitted) tick(); });
+</script>
+</body>
+</html>
